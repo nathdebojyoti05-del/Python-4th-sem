@@ -1,0 +1,61 @@
+# Function to convert decimal to 4-bit binary
+def to_binary(n):
+    return format(n, '04b')
+
+
+# Binary addition with wraparound
+def binary_addition(bin_list):
+    total = 0
+
+    # Convert binary to decimal and add
+    for b in bin_list:
+        total += int(b, 2)
+
+    # Convert sum to binary
+    binary_sum = format(total, 'b')
+
+    # Wraparound if more than 4 bits
+    while len(binary_sum) > 4:
+        carry = int(binary_sum[:-4], 2)
+        binary_sum = int(binary_sum[-4:], 2) + carry
+        binary_sum = format(binary_sum, 'b')
+
+    return binary_sum.zfill(4)
+
+
+# Function for 1's complement
+def ones_complement(binary):
+    result = ""
+    for bit in binary:
+        if bit == '0':
+            result += '1'
+        else:
+            result += '0'
+    return result
+
+
+# ---------------- Sender Side ----------------
+data = [4, 7, 5]
+
+binary_data = [to_binary(x) for x in data]
+print("Binary Data:", binary_data)
+
+sum_result = binary_addition(binary_data)
+print("Binary Sum:", sum_result)
+
+checksum = ones_complement(sum_result)
+print("Checksum:", checksum)
+
+
+
+receiver_data = binary_data + [checksum]
+
+receiver_sum = binary_addition(receiver_data)
+print("Receiver Sum:", receiver_sum)
+
+verification = ones_complement(receiver_sum)
+
+if verification == "0000":
+    print("No Error in Transmission")
+else:
+    print("Error Detected")
